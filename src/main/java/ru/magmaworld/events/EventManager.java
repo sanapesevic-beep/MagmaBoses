@@ -82,7 +82,7 @@ public class EventManager {
 
         Component button = plugin.mm().deserialize("<gradient:#FF8800:#FFD000><bold>  [ ► НАЖМИТЕ, ЧТОБЫ ПРОГОЛОСОВАТЬ (/golos) ◄ ]</bold></gradient>")
                 .clickEvent(ClickEvent.runCommand("/golos"))
-                .hoverEvent(HoverEvent.showText(plugin.mm().deserialize("<green>Кликните, чтобы открыть меню выбора ивента")));
+                .hoverEvent(HoverEvent.showText(plugin.mm().deserialize("<green>Кликните, чтобы открыть меню выбора")));
 
         Bukkit.broadcast(header);
         Bukkit.broadcast(sub);
@@ -91,7 +91,7 @@ public class EventManager {
     }
 
     public void openVoteMenu(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 27, plugin.mm().deserialize("<dark_gray>" + VOTE_MENU_TITLE));
+        Inventory inv = Bukkit.createInventory(null, 27, plugin.mm().deserialize("<!italic><dark_gray>" + VOTE_MENU_TITLE));
 
         ItemStack glass = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
         ItemMeta glassMeta = glass.getItemMeta();
@@ -121,11 +121,11 @@ public class EventManager {
 
             ItemStack item = new ItemStack(mat);
             ItemMeta meta = item.getItemMeta();
-            meta.displayName(plugin.mm().deserialize(sec.getString("display-name", key)));
+            meta.displayName(plugin.mm().deserialize("<!italic>" + sec.getString("display-name", key)));
 
             List<Component> lore = new ArrayList<>();
             for (String line : sec.getStringList("lore")) {
-                String formatted = line
+                String formatted = "<!italic>" + line
                         .replace("%votes%", String.valueOf(votesForThis))
                         .replace("%percent%", String.valueOf(percent));
                 lore.add(plugin.mm().deserialize(formatted));
@@ -133,7 +133,7 @@ public class EventManager {
 
             if (key.equals(currentChoice)) {
                 lore.add(Component.empty());
-                lore.add(plugin.mm().deserialize("<green>✔ Вы проголосовали за этот ивент"));
+                lore.add(plugin.mm().deserialize("<!italic><green>✔ Ваш выбор"));
                 meta.addEnchant(Enchantment.UNBREAKING, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
@@ -208,4 +208,4 @@ public class EventManager {
     public boolean isVotingActive() {
         return votingActive;
     }
-                     }
+                }
