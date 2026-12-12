@@ -3,10 +3,16 @@ package ru.magmaworld.events;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -24,6 +30,46 @@ public class MenuListener implements Listener {
         this.plugin = plugin;
         this.eventManager = eventManager;
         this.bossManager = bossManager;
+    }
+
+    private boolean isBossArenaWorld(World world) {
+        String arenaWorld = plugin.getConfig().getString("boss-spawn.world", "boss_arena");
+        return world != null && world.getName().equalsIgnoreCase(arenaWorld);
+    }
+
+    @EventHandler
+    public void onArenaBreak(BlockBreakEvent event) {
+        if (isBossArenaWorld(event.getBlock().getWorld()) && !event.getPlayer().hasPermission("magmabosses.admin")) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onArenaPlace(BlockPlaceEvent event) {
+        if (isBossArenaWorld(event.getBlock().getWorld()) && !event.getPlayer().hasPermission("magmabosses.admin")) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onArenaExplode(EntityExplodeEvent event) {
+        if (isBossArenaWorld(event.getLocation().getWorld())) {
+            event.blockList().clear();
+        }
+    }
+
+    @EventHandler
+    public void onArenaBurn(BlockBurnEvent event) {
+        if (isBossArenaWorld(event.getBlock().getWorld())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onArenaFireSpread(BlockSpreadEvent event) {
+        if (isBossArenaWorld(event.getBlock().getWorld())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -54,15 +100,30 @@ public class MenuListener implements Listener {
             event.setCancelled(true);
             int slot = event.getRawSlot();
 
+            if (slot == 46) {
+                if (event.isLeftClick()) {
+                    bossManager.adjustRewards(5000);
+                } else if (event.isRightClick()) {
+                    bossManager.adjustRewards(-5000);
+                }
+                bossManager.openBossListMenu(player);
+                return;
+            }
             if (slot == 48) {
                 String newId = bossManager.createNewBoss("<gradient:#FF2A1F:#FF8800><bold>Новый Босс</bold></gradient>");
                 bossManager.openBossEditor(player, newId);
                 return;
             }
             if (slot == 50) {
-                bossManager.setSpawnLocation(player.getLocation());
-                player.sendMessage(plugin.mm().deserialize("<green>Точка спавна Боссов обновлена!"));
-                bossManager.openBossListMenu(player);
+                if (event.isRightClick()) {
+                    player.closeInventory();
+                    player.teleport(bossManager.getSpawnLocation());
+                    player.sendMessage(plugin.mm().deserialize("<aqua>Вы телепортированы на арену Босса!"));
+                } else {
+                    bossManager.setSpawnLocation(player.getLocation());
+                    player.sendMessage(plugin.mm().deserialize("<green>Точка спавна Боссов обновлена!"));
+                    bossManager.openBossListMenu(player);
+                }
                 return;
             }
 
@@ -92,7 +153,7 @@ public class MenuListener implements Listener {
                     bossManager.cycleMobType(bossId);
                     bossManager.openBossEditor(player, bossId);
                 }
-                case 13 -> {
+                case 12 -> {
                     if (event.getClick() == ClickType.SHIFT_LEFT) {
                         bossManager.changeHealth(bossId, 500);
                     } else if (event.isLeftClick()) {
@@ -102,12 +163,17 @@ public class MenuListener implements Listener {
                     }
                     bossManager.openBossEditor(player, bossId);
                 }
-                case 14 -> {
+                case 13 -> {
                     if (event.isLeftClick()) {
                         bossManager.changeDamage(bossId, 2);
                     } else if (event.isRightClick()) {
                         bossManager.changeDamage(bossId, -2);
                     }
+                    bossManager.openBossEditor(player, bossId);
+                }
+                case 14 -> {
+                    bossManager.copyEquipmentFromPlayer(player, bossId);
+                    player.sendMessage(plugin.mm().deserialize("<green>Броня и оружие из руки скопированы на этого босса!"));
                     bossManager.openBossEditor(player, bossId);
                 }
                 case 16 -> bossManager.openLootEditor(player, bossId);
@@ -156,4 +222,4 @@ public class MenuListener implements Listener {
             player.sendMessage(plugin.mm().deserialize("<green>Лут этого босса сохранён!"));
         }
     }
-}
+                        }
