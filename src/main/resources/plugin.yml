@@ -1,0 +1,14 @@
+name: MagmaBosses
+version: 1.0.0
+main: ru.magmaworld.events.MagmaEvents
+api-version: '1.21'
+author: MagmaWorld
+
+commands:
+  golos:
+    description: Открыть меню голосования за ивент
+    aliases: [vote, eventvote]
+  bossadmin:
+    description: Управление ивентом Босса и таймером
+    permission: magmabosses.admin
+    
