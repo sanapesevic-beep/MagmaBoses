@@ -1,0 +1,64 @@
+settings:
+  # Интервал между ивентами в секундах (2700 = 45 минут)
+  interval-seconds: 2700
+  # За сколько секунд до старта открывать голосование (180 = 3 минуты)
+  vote-duration-seconds: 180
+  # Время жизни босса в секундах до исчезновения (1800 = 30 минут)
+  boss-lifetime-seconds: 1800
+  # Команда выдачи монет за топ-3 по урону
+  reward-command: "eco give %player% %amount%"
+
+rewards:
+  top1: 65000
+  top2: 35000
+  top3: 15000
+
+events:
+  mystic:
+    display-name: "<gradient:#9D00FF:#FF5500><bold>Магматический тайник</bold></gradient>"
+    material: "RESPAWN_ANCHOR"
+    slot: 11
+    type: "COMMAND"
+    command: "mystic start"
+    lore:
+      - "<gray>Легендарный тайник с ценным лутом"
+      - "<gray>появляется в случайной точке мира."
+      - ""
+      - "<white>Голосов: <gold>%votes% <gray>(%percent%%)"
+      - "<yellow>Нажмите, чтобы проголосовать!"
+
+  boss:
+    display-name: "<gradient:#FF2A1F:#FF8800><bold>Случайный Босс</bold></gradient>"
+    material: "WITHER_SKELETON_SKULL"
+    slot: 15
+    type: "INTERNAL_BOSS"
+    command: ""
+    lore:
+      - "<gray>Один из могущественных боссов появится на арене."
+      - "<gray>Топ-3 по урону получат до <gold>65 000 монет</gold>,"
+      - "<gray>а лут разлетится вокруг!"
+      - ""
+      - "<white>Голосов: <gold>%votes% <gray>(%percent%%)"
+      - "<yellow>Нажмите, чтобы проголосовать!"
+
+boss-spawn:
+  world: "world"
+  x: 0.5
+  y: 100.0
+  z: 0.5
+
+# Пул боссов (спавнится случайный из списка, настраивается в /bossadmin)
+bosses:
+  magma_lord:
+    name: "<gradient:#FF2A1F:#FF5500><bold>Повелитель Магмы</bold></gradient>"
+    entity-type: "WITHER_SKELETON"
+    max-health: 500.0
+    damage: 14.0
+    loot: []
+  ancient_warden:
+    name: "<gradient:#00A8FF:#0055FF><bold>Древний Страж</bold></gradient>"
+    entity-type: "WARDEN"
+    max-health: 1000.0
+    damage: 20.0
+    loot: []
+    
